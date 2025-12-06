@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import path from "path";
+import { sendTelegramMessage } from "../../../../lib/telegram";
 
 export const runtime = "nodejs"; // needed to use child_process
 
@@ -10,12 +11,9 @@ export const runtime = "nodejs"; // needed to use child_process
 // ABSOLUTE path to your script on the server
 const SCRIPT_PATH = path.join(
   "/home",
-  "long",
-  "Documents",
-  "ISTAD-Associate",
-  "SemesterII",
-  "Kim-Chansokpheng",
-  "linux-management-systems",
+  "sakkda",
+  "linux-learning",
+  "Linux-management-system",
   "scripts",
   "groups",
   "add_group.sh"
@@ -40,7 +38,15 @@ export async function POST(req: Request) {
 
     if (stderr) return NextResponse.json({ message: stderr });
 
-    return NextResponse.json({ message: stdout || "User created" });
+    // Send notification
+    try {
+      const time = new Date().toLocaleString("en-US", { timeZone: "Asia/Phnom_Penh" });
+      await sendTelegramMessage(`Group @${groups} has been created successfully\n at ${time}.`);
+    } catch (notificationError) {
+      console.error("Failed to send notification:", notificationError);
+    }
+
+    return NextResponse.json({ message: stdout || "Group created" });
   } catch (error: any) {
     return NextResponse.json({ message: error.message }, { status: 500 });
   }

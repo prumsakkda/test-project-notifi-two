@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import path from "path";
+import { sendTelegramMessage } from "../../../../lib/telegram";
 
 export const runtime = "nodejs";
 const execPromise = promisify(execFile);
@@ -10,12 +11,9 @@ const execPromise = promisify(execFile);
 // CHANGE THIS to the real path of your script
 const SCRIPT_PATH = path.join(
   "/home",
-  "long",
-  "Documents",
-  "ISTAD-Associate",
-  "SemesterII",
-  "Kim-Chansokpheng",
-  "linux-management-systems",
+  "sakkda",
+  "linux-learning",
+  "Linux-management-system",
   "scripts",
   "users",
   "delete_user.sh"
@@ -42,6 +40,14 @@ export async function DELETE(req: Request) {
       ]);
 
       const message = (stdout || stderr || "").trim() || "User deleted";
+
+      // Send notification
+      try {
+        const time = new Date().toLocaleString("en-US", { timeZone: "Asia/Phnom_Penh" });
+        await sendTelegramMessage(`User @${cleanUsername} has been deleted successfully\n at ${time}.`);
+      } catch (notificationError) {
+        console.error("Failed to send notification:", notificationError);
+      }
 
       return NextResponse.json({ message });
     } catch (error: any) {

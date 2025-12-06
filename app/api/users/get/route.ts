@@ -8,12 +8,9 @@ export async function GET() {
   // Absolute path to your shell script
   const scriptPath = path.join(
     '/home',
-    'long',
-    'Documents',
-    'ISTAD-Associate',
-    'SemesterII',
-    'Kim-Chansokpheng',
-    'linux-management-systems',
+    'sakkda',
+    'linux-learning',
+    'Linux-management-system',
     'scripts',
     'users',
     'get_user.sh'
